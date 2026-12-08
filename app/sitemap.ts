@@ -18,6 +18,7 @@ const staticRoutes = [
   "/gallery",
   "/location",
   "/services",
+  "/walkthrough",
   "/services/Custom-interiorpage",
   "/services/interior-design",
   "/services/interior-design/bedroom",

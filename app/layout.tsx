@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Lora } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/footer";
 import ClientWrapper from "./components/ClientWrapper";
 
-const cormorantGaramond = Cormorant_Garamond({
+const cormorantGaramond = localFont({
+  src: "./fonts/cormorant-garamond.woff2",
   variable: "--font-cormorant-garamond",
-  subsets: ["latin"],
-  weight: ["600", "700"],
+  weight: "600 700",
   display: "swap",
 });
 
-const lora = Lora({
+const lora = localFont({
+  src: "./fonts/lora.woff2",
   variable: "--font-lora",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
   display: "swap",
 });
 

@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local secrets and heavy local-only working files
+*.env
+*credentials*
+/backups/
+# Blender projects, previews and render frames (2.8 GB, files up to 770 MB):
+# keep them on disk / shared drive, not in git. GitHub rejects files over 100 MB.
+/assets/

@@ -1,38 +1,29 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { FaPhoneAlt, FaWhatsapp } from "react-icons/fa";
 
-export default function FloatingContactBar() {
-  return (
-    <div className="fixed right-3 top-1/2 z-40 -translate-y-1/2 max-md:bottom-[calc(5.75rem+env(safe-area-inset-bottom))] max-md:top-auto max-md:translate-y-0">
-      <div className="flex flex-col gap-3">
-        <motion.a
-          href="tel:+919067777030"
-          whileHover={{ x: -3, scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          className="group flex items-center gap-2 rounded-2xl bg-fuchsia-700 px-5 py-3 text-white shadow-lg shadow-fuchsia-700/30"
-          aria-label="Call now"
-          title="Call Now"
-        >
-          <FaPhoneAlt className="text-sm" />
-          <span className="text-base font-semibold">Call</span>
-        </motion.a>
+const PHONE = "+919067777030";
 
-        <motion.a
-          href="https://wa.me/919067777030"
-          target="_blank"
-          rel="noreferrer"
-          whileHover={{ x: -3, scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          className="group flex items-center gap-2 rounded-2xl bg-emerald-500 px-5 py-3 text-white shadow-lg shadow-emerald-600/30"
-          aria-label="Chat on WhatsApp"
-          title="WhatsApp"
-        >
-          <FaWhatsapp className="text-base" />
-          <span className="text-base font-semibold">WhatsApp</span>
-        </motion.a>
+/** Compact contact dock: one quiet capsule instead of two saturated floating buttons. */
+export default function FloatingContactBar() {
+  const item =
+    "group relative flex size-11 items-center justify-center text-ivory/85 transition-colors duration-300 hover:text-bronze-light focus-visible:outline focus-visible:outline-1 focus-visible:-outline-offset-4 focus-visible:outline-bronze-light";
+  const label =
+    "pointer-events-none absolute right-[calc(100%+.75rem)] whitespace-nowrap border border-line bg-ivory px-3 py-1.5 text-[.62rem] font-semibold uppercase tracking-[.16em] text-ink opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 max-md:hidden";
+
+  return (
+    <aside
+      aria-label="Contact Benz Architecture"
+      className="fixed right-3 top-1/2 z-40 -translate-y-1/2 md:right-6"
+    >
+      <div className="flex flex-col divide-y divide-white/15 border border-white/15 bg-charcoal/90 shadow-[0_18px_40px_-18px_rgba(0,0,0,.6)] backdrop-blur-md">
+        <a href={`tel:${PHONE}`} className={item} aria-label="Call Benz Architecture">
+          <FaPhoneAlt className="size-[.9rem]" aria-hidden="true" />
+          <span className={label}>Call +91 90677 77030</span>
+        </a>
+        <a href={`https://wa.me/${PHONE.slice(1)}`} target="_blank" rel="noreferrer" className={item} aria-label="Chat on WhatsApp (opens in a new tab)">
+          <FaWhatsapp className="size-[1.05rem]" aria-hidden="true" />
+          <span className={label}>WhatsApp</span>
+        </a>
       </div>
-    </div>
+    </aside>
   );
 }

@@ -1,97 +1,87 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { FaTools, FaWallet, FaShieldAlt } from "react-icons/fa";
+import Image from "next/image";
+
+const offers = [
+  {
+    title: "Our services",
+    items: [
+      "Modular kitchens",
+      "Modular wardrobes",
+      "Lighting",
+      "Flooring",
+      "Electrical work",
+      "Civil work",
+      "False ceiling",
+      "Wall design & painting",
+    ],
+    columns: true,
+  },
+  {
+    title: "Price benefits",
+    items: [
+      "Flexible payment options - EMI solutions and payment schemes from leading financial partners.",
+      "No hidden costs - Transparent costing without last-minute additions.",
+    ],
+  },
+  {
+    title: "Warranty",
+    items: [
+      "Flat 10-year warranty - Stay worry-free with our warranty policy on modular products.",
+      "Up to 1-year on-site service warranty on painting, electrical, plumbing and more.",
+    ],
+  },
+];
 
 export default function WhatWeOffer() {
   return (
-    <section className="bg-gray-100 py-20 px-10">
-      <div className="max-w-7xl mx-auto px-6">
-        {/* HEADER */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-800">
+    <section aria-labelledby="offer-title" className="bg-ivory-deep py-20 text-ink md:py-28">
+      <div className="lux-container grid gap-14 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-5">
+          <p className="lux-eyebrow">Scope</p>
+          <h2 id="offer-title" className="lux-display mt-5 text-[clamp(2.2rem,4vw,3.8rem)] text-charcoal">
             What we offer
           </h2>
-
+          <div className="relative mt-10 aspect-[4/3] overflow-hidden">
+            <Image
+              src="/residence/approved/travertine-oak-1600.webp"
+              alt="Close-up of honed travertine and oak finishes in the Benz residence"
+              fill
+              sizes="(min-width: 1024px) 38vw, 100vw"
+              className="object-cover"
+            />
+          </div>
           <button
-            onClick={() => {
-              window.dispatchEvent(new Event("openModal"));
-            }}
-            className="mt-6 md:mt-0 bg-red-500 text-white px-6 py-3 rounded-full font-semibold hover:bg-red-600 transition"
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("openModal"))}
+            className="lux-btn lux-btn--solid mt-10"
           >
-            GET FREE QUOTE
+            Get a free quote
           </button>
         </div>
 
-        {/* CARDS */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
-          {/* CARD 1 */}
-          <motion.div
-            whileHover={{ y: -8 }}
-            className="bg-white p-6 rounded-2xl shadow-sm hover:shadow-2xl transition duration-300"
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <FaTools className="text-red-500 text-xl" />
-              <h3 className="text-lg font-semibold text-black">Our services</h3>
+        <div className="lg:col-span-7 lg:pt-24">
+          {offers.map((offer, index) => (
+            <div key={offer.title} className="grid gap-4 border-t border-line py-9 last:border-b sm:grid-cols-[4rem_1fr]">
+              <span className="font-display text-lg text-bronze">0{index + 1}</span>
+              <div>
+                <h3 className="font-display text-[1.85rem] text-charcoal">{offer.title}</h3>
+                <ul className={`mt-4 text-[.95rem] leading-relaxed text-stone ${offer.columns ? "grid gap-x-8 gap-y-2 sm:grid-cols-2" : "space-y-3"}`}>
+                  {offer.items.map((item) => {
+                    const [lead, ...rest] = item.split(" - ");
+                    return (
+                      <li key={item} className="flex gap-3">
+                        <span aria-hidden="true" className="mt-[.7em] h-px w-3 shrink-0 bg-bronze-soft" />
+                        <span>
+                          {rest.length ? (<><span className="text-ink">{lead}</span> - {rest.join(" - ")}</>) : lead}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             </div>
-
-            <ul className="space-y-3 text-gray-700 text-sm">
-              <li>• Modular kitchens</li>
-              <li>• Modular wardrobes</li>
-              <li>• Lighting</li>
-              <li>• Flooring</li>
-              <li>• Electrical work</li>
-              <li>• Civil work</li>
-              <li>• False ceiling</li>
-              <li>• Wall design & painting</li>
-            </ul>
-          </motion.div>
-
-          {/* CARD 2 */}
-          <motion.div
-            whileHover={{ y: -8 }}
-            className="bg-white p-6 rounded-2xl shadow-sm hover:shadow-2xl transition duration-300"
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <FaWallet className="text-red-500 text-xl" />
-              <h3 className="text-lg font-semibold text-black">
-                Price benefits
-              </h3>
-            </div>
-
-            <ul className="space-y-4 text-gray-700 text-sm">
-              <li>
-                • Flexible payment options - EMI solutions and payment schemes
-                from leading financial partners.
-              </li>
-              <li>
-                • No hidden costs - Transparent costing without last-minute
-                additions.
-              </li>
-            </ul>
-          </motion.div>
-
-          {/* CARD 3 */}
-          <motion.div
-            whileHover={{ y: -8 }}
-            className="bg-white p-6 rounded-2xl shadow-sm hover:shadow-2xl transition duration-300"
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <FaShieldAlt className="text-red-500 text-xl" />
-              <h3 className="text-lg font-semibold text-black">Warranty</h3>
-            </div>
-
-            <ul className="space-y-4 text-gray-700 text-sm">
-              <li>
-                • Flat 10-year warranty - Stay worry-free with our warranty
-                policy on modular products.
-              </li>
-              <li>
-                • Up to 1-year on-site service warranty on painting, electrical,
-                plumbing and more.
-              </li>
-            </ul>
-          </motion.div>
+          ))}
         </div>
       </div>
     </section>

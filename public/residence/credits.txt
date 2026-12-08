@@ -1,0 +1,21 @@
+﻿Benz Residence – asset credits
+
+Benz Residence is an original architectural visualization assembled for Benz
+Architecture & Interiors. The editable Blender scene is assets/benz-residence.blend.
+The website uses an optimized derivative with simplified glazing and geometry.
+
+Sheen Wood Leather Sofa © 2024 Darmstadt Graphics Group GmbH, with changes by
+Eric Chadwick. Licensed under Creative Commons Attribution 4.0 International.
+The sofa was positioned and scaled for this scene and its materials were
+re-exported for the web.
+Source: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenWoodLeatherSofa
+License: https://creativecommons.org/licenses/by/4.0/
+
+Poly Haven assets, licensed CC0 1.0:
+https://polyhaven.com/license
+
+Environment: Kloofendal 48d Partly Cloudy (Pure Sky)
+Surface maps: Concrete Floor Worn 001, Wood Table 001, Laminate Floor 02
+Models: Modern Arm Chair 01, Modern Coffee Table 02, Dining Table,
+Dining Chair 02, Vintage Day Bed, Outdoor Table Chair Set 01, Potted Plant 02,
+Potted Plant 04, Quiver Tree 01, Planter Box 03, and Throw Pillows 01.

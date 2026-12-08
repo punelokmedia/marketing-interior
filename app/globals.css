@@ -1,21 +1,56 @@
 @import "tailwindcss";
 
-@layer base {
-  body {
-    font-weight: 500;
-  }
-}
+/* keep Tailwind from scanning Blender projects, render output and backups */
+@source not "../assets";
+@source not "../backups";
+@source not "../scripts";
+@source not "../docs";
 
+/* ------------------------------------------------------------------
+   Benz Architecture & Interiors - editorial design system
+   ivory / charcoal / muted bronze / natural beige, one restrained accent
+   ------------------------------------------------------------------ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ivory: #f7f2ea;
+  --ivory-deep: #efe7da;
+  --beige: #ddcfba;
+  --sand: #c9b79c;
+  --bronze: #8c6a45;
+  --bronze-soft: #b89068;
+  --bronze-light: #e4c9a4;
+  --charcoal: #1d1a17;
+  --charcoal-soft: #2a2622;
+  --ink: #2e2924;
+  --stone: #6d645a;
+  --line: #d9cebe;
+  --line-dark: #ffffff26;
+  --accent: #a2513a; /* restrained brand terracotta, used sparingly */
+
+  --background: var(--ivory);
+  --foreground: var(--ink);
+
+  --ease-lux: cubic-bezier(.22, .61, .36, 1);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-ivory: var(--ivory);
+  --color-ivory-deep: var(--ivory-deep);
+  --color-beige: var(--beige);
+  --color-sand: var(--sand);
+  --color-bronze: var(--bronze);
+  --color-bronze-soft: var(--bronze-soft);
+  --color-bronze-light: var(--bronze-light);
+  --color-charcoal: var(--charcoal);
+  --color-charcoal-soft: var(--charcoal-soft);
+  --color-ink: var(--ink);
+  --color-stone: var(--stone);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
   --font-sans: var(--font-lora), Georgia, serif;
   --font-serif: var(--font-lora), Georgia, serif;
+  --font-display: var(--font-cormorant-garamond), Georgia, serif;
   --font-mono: var(--font-lora), Georgia, serif;
 }
 
@@ -23,16 +58,11 @@ html {
   scroll-behavior: smooth;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
+  font-weight: 400;
+  text-rendering: optimizeLegibility;
 }
 
 html, body, button, input, select, textarea, code, kbd, samp, pre {
@@ -48,4 +78,95 @@ html, body, button, input, select, textarea, code, kbd, samp, pre {
 h1, h2, h3, h4, h5, h6,
 strong, b, .font-semibold, .font-bold, .font-extrabold, .font-black {
   font-family: var(--font-cormorant-garamond), Georgia, serif;
+}
+
+::selection { background: var(--bronze-light); color: var(--charcoal); }
+
+/* ------------------------------ editorial primitives */
+.lux-container {
+  width: min(100%, 84rem);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 4.5rem);
+}
+
+.lux-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .85rem;
+  font-family: var(--font-lora), Georgia, serif;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--bronze);
+}
+.lux-eyebrow::before {
+  content: "";
+  width: 2.25rem;
+  height: 1px;
+  background: currentColor;
+  opacity: .7;
+}
+
+.lux-display {
+  font-family: var(--font-cormorant-garamond), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.lux-body {
+  color: var(--stone);
+  font-size: clamp(.95rem, 1.05vw, 1.05rem);
+  line-height: 1.75;
+}
+
+/* buttons: one system, three weights */
+.lux-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .7rem;
+  min-height: 3rem;
+  padding: .8rem 1.6rem;
+  border: 1px solid transparent;
+  border-radius: 0;
+  font-family: var(--font-lora), Georgia, serif;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .35s var(--ease-lux), color .35s var(--ease-lux), border-color .35s var(--ease-lux);
+}
+.lux-btn:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+.lux-btn--solid { background: var(--charcoal); color: var(--ivory); border-color: var(--charcoal); }
+.lux-btn--solid:hover { background: var(--bronze); border-color: var(--bronze); }
+.lux-btn--bronze { background: var(--bronze-light); color: var(--charcoal); border-color: var(--bronze-light); }
+.lux-btn--bronze:hover { background: var(--ivory); border-color: var(--ivory); }
+.lux-btn--ghost { background: transparent; color: inherit; border-color: currentColor; }
+.lux-btn--ghost:hover { background: var(--charcoal); color: var(--ivory); border-color: var(--charcoal); }
+.lux-btn--ghost-light { background: #1d1a1733; color: var(--ivory); border-color: #f7f2ea99; backdrop-filter: blur(6px); }
+.lux-btn--ghost-light:hover { background: var(--ivory); color: var(--charcoal); border-color: var(--ivory); }
+
+.lux-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  padding-bottom: .35rem;
+  border-bottom: 1px solid currentColor;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  transition: color .3s var(--ease-lux), gap .3s var(--ease-lux);
+}
+.lux-link:hover { color: var(--bronze); gap: .9rem; }
+.lux-link:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .lux-btn, .lux-link { transition: none; }
 }

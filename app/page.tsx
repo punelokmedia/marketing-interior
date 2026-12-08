@@ -1,5 +1,5 @@
 import BudgetSection from "./components/homepage/budgetsection";
-import Header from "./components/homepage/header";
+import ResidentialHero from "./components/residential-hero/residential-hero";
 import WhyChoose from "./components/homepage/whychooseus";
 import Services from "./components/homepage/services";
 import TrustedPartners from "./components/homepage/trustedPartner";
@@ -24,7 +24,7 @@ export default function Home() {
         }) }}
       />
       <FloatingContactBar />
-      <Header />
+      <ResidentialHero />
       <WhyChoose />
       <BudgetSection />
       <Services />
