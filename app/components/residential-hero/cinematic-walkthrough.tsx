@@ -175,9 +175,8 @@ function createLift() {
   };
 }
 
-export default function CinematicWalkthrough({ progress, paused }: { progress: MotionValue<number>; paused: boolean }) {
+export default function CinematicWalkthrough({ progress }: { progress: MotionValue<number> }) {
   const host = useRef<HTMLDivElement>(null);
-  const pause = useRef<((value: boolean) => void) | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
 
   useEffect(() => {
@@ -210,9 +209,7 @@ export default function CinematicWalkthrough({ progress, paused }: { progress: M
     let failed = false;
     let drew = false;
     let visible = false;
-    let suspended = false;
     let started = false;
-    let idle = 0;
     let rest = 0;
     let stillPending = false;
     let submitTime = 0;
@@ -291,14 +288,14 @@ export default function CinematicWalkthrough({ progress, paused }: { progress: M
     }
 
     function requestApartment() {
-      if (apartmentRequested || disposed || failed || suspended || !visible || document.hidden) return;
+      if (apartmentRequested || disposed || failed || !visible || document.hidden) return;
       apartmentRequested = true;
       void load("interior").catch(fail);
     }
 
     function draw(timestamp: number) {
       pending = 0;
-      if (disposed || failed || suspended || !visible || document.hidden || !outside) return;
+      if (disposed || failed || !visible || document.hidden || !outside) return;
       const still = stillPending;
       stillPending = false;
       if (!still) quality.sampleFrame(timestamp, submitTime);
@@ -340,14 +337,10 @@ export default function CinematicWalkthrough({ progress, paused }: { progress: M
     function firstFrameDrawn() {
       drew = true;
       setStatus("ready");
-      const connection = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection;
-      if (!compact && (!connection?.effectiveType || connection.effectiveType === "4g") && "requestIdleCallback" in window) {
-        idle = window.requestIdleCallback(requestApartment, { timeout: 3500 });
-      }
     }
 
     function schedule() {
-      if (!pending && !disposed && !failed && visible && !suspended && !document.hidden) pending = requestAnimationFrame(draw);
+      if (!pending && !disposed && !failed && visible && !document.hidden) pending = requestAnimationFrame(draw);
     }
     const resize = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
@@ -369,7 +362,6 @@ export default function CinematicWalkthrough({ progress, paused }: { progress: M
       schedule();
     });
     visibility.observe(element);
-    pause.current = value => { suspended = value; schedule(); };
     document.addEventListener("visibilitychange", schedule);
     const unsubscribe = progress.on("change", schedule);
     renderer.domElement.addEventListener("webglcontextlost", fail);
@@ -377,11 +369,9 @@ export default function CinematicWalkthrough({ progress, paused }: { progress: M
       disposed = true;
       controller.abort();
       unsubscribe();
-      pause.current = null;
       resize.disconnect();
       visibility.disconnect();
       document.removeEventListener("visibilitychange", schedule);
-      if (idle) window.cancelIdleCallback(idle);
       window.clearTimeout(rest);
       cancelAnimationFrame(pending);
       renderer.domElement.removeEventListener("webglcontextlost", fail);
@@ -394,8 +384,6 @@ export default function CinematicWalkthrough({ progress, paused }: { progress: M
       renderer.domElement.remove();
     };
   }, [progress]);
-
-  useEffect(() => { pause.current?.(paused); }, [paused]);
 
   return <>{status === "failed" && <CinematicSequence progress={progress} />}
     {status !== "failed" && <div ref={host} className={styles.canvas} data-ready={status === "ready"} aria-hidden="true" />}</>;

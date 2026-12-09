@@ -9,17 +9,17 @@ import OpenQuoteButton from "../OpenQuoteButton";
 import { chapterAt, chapters } from "./walkthrough-path";
 import styles from "./hero.module.css";
 
-const ResidenceCanvas = dynamic(() => import("./residence-canvas"), { ssr: false });
 const CinematicWalkthrough = dynamic(() => import("./cinematic-walkthrough"), { ssr: false });
-const POSTER = "/residence/cinematic-v2/poster.webp";
+const POSTER = "/residence/cinematic-v2/opening-facade.webp";
+const PORTRAIT_POSTER = "/residence/cinematic-v2/opening-facade-portrait.webp";
 
 export default function ResidentialHero() {
   const hero = useRef<HTMLElement>(null);
   const [mode, setMode] = useState<"static" | "cinematic">("static");
   const [stage, setStage] = useState(0);
-  const [exploring, setExploring] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [hasScrolled, setHasScrolled] = useState(false);
   const progress = useMotionValue(0);
+  const walkthroughOpacity = useTransform(progress, [0, 0.008], [0, 1]);
   const fade = useTransform(progress, [0, 0.08, 0.26], [1, 1, 0]);
   const lift = useTransform(progress, [0, 0.26], [0, -22]);
   const shade = useTransform(progress, [0, 0.12, 0.43], [1, 1, 0.28]);
@@ -42,6 +42,7 @@ export default function ResidentialHero() {
       setStage(0);
 
       if (reduced.matches || connection?.saveData) {
+        setHasScrolled(false);
         setMode("static");
         return;
       }
@@ -51,6 +52,7 @@ export default function ResidentialHero() {
       gsap.registerPlugin(ScrollTrigger);
       const update = ({ progress: value }: { progress: number }) => {
         progress.set(value);
+        if (value > 0) setHasScrolled(true);
         setStage(chapterAt(value));
       };
       const trigger = ScrollTrigger.create({
@@ -79,9 +81,16 @@ export default function ResidentialHero() {
     <section ref={hero} className={styles.hero} data-mode={mode} data-nav-overlay aria-labelledby="benz-hero-title">
       <div className={styles.viewport}>
         <div className={styles.media} aria-hidden="true">
-          <Image src={POSTER} fill sizes="100vw" alt="" preload />
+          <picture>
+            <source media="(max-aspect-ratio: 19/20)" srcSet={PORTRAIT_POSTER} />
+            <Image src={POSTER} fill sizes="100vw" alt="" fetchPriority="high" loading="eager" />
+          </picture>
         </div>
-        {mode === "cinematic" && <CinematicWalkthrough progress={progress} paused={exploring} />}
+        {mode === "cinematic" && hasScrolled && (
+          <motion.div className={styles.walkthrough} style={{ opacity: walkthroughOpacity }} aria-hidden="true">
+            <CinematicWalkthrough progress={progress} />
+          </motion.div>
+        )}
         <motion.div className={styles.scrim} aria-hidden="true" style={{ opacity: shade }} />
         <motion.div
           className={styles.intro}
@@ -99,22 +108,8 @@ export default function ResidentialHero() {
           <span className={styles.chapter} aria-hidden="true"><b>{String(stage + 1).padStart(2, "0")}</b>{chapters[stage][1]}</span>
           <div className={styles.track} aria-hidden="true"><motion.div style={{ scaleX: progress }} /></div>
           <span className={styles.indicator} aria-hidden="true"><span />Scroll</span>
-          <button type="button" className={styles.explore} onClick={() => {
-            dialog.current?.showModal();
-            setExploring(true);
-          }}>Explore in 3D <span aria-hidden="true">↗</span></button>
         </div>
       </div>
-      <dialog ref={dialog} className={styles.explorer} aria-labelledby="explorer-title" onClose={() => setExploring(false)}>
-        <header>
-          <div>
-            <h2 id="explorer-title">Explore the residence</h2>
-            <p>Drag to orbit. Scroll or pinch to zoom.</p>
-          </div>
-          <form method="dialog"><button type="submit">Close</button></form>
-        </header>
-        {exploring && <ResidenceCanvas />}
-      </dialog>
     </section>
   );
 }

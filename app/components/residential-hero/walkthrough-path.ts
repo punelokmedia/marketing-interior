@@ -10,9 +10,9 @@ export const chapterAt = (progress: number) =>
 
 // Elapsed scroll, Blender position in metres, unwrapped bearing (north = 0 degrees), pitch.
 export const cameraMarks = [
-  [0, 22, -45, 1.64, -26, 17],
-  [.065, 13, -35, 1.64, -19, 18],
-  [.109, 3.4, -24, 1.64, -19, 11],
+  [0, 0, -50, 1.64, 0, 16],
+  [.065, 0, -38, 1.64, 0, 17],
+  [.109, 0, -24, 1.64, 0, 11],
   [.143, 0, -14.2, 1.65, 0, 3],
   [.163, 0, -11.1, 1.99, 2, 3],
   [.184, 0, -7.2, 1.99, 4, 1],
