@@ -41,7 +41,7 @@ export default function WhyChoose() {
         <figure className="relative md:col-span-7">
           <div className="relative aspect-[4/5] overflow-hidden sm:aspect-[3/2]">
             <Image
-              src="/residence/approved/golden-exterior-1600.webp"
+              src="/residence/cinematic-v2/poster.webp"
               alt="Benz residence tower at golden hour, with curved limestone terraces and bronze glazing"
               fill
               sizes="(min-width: 768px) 58vw, 100vw"
@@ -51,7 +51,7 @@ export default function WhyChoose() {
           <div className="absolute -bottom-10 left-6 hidden w-[38%] border-[6px] border-ivory shadow-[0_30px_60px_-30px_rgba(29,26,23,.5)] sm:block md:-left-14">
             <div className="relative aspect-square">
               <Image
-                src="/residence/approved/penthouse-plan-800.webp"
+                src="/residence/photographic-v1/stills/apartment.webp"
                 alt="Furnished penthouse plan seen from above"
                 fill
                 sizes="20vw"

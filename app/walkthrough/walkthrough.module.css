@@ -156,7 +156,6 @@
 
   .layer {
     opacity: 0;
-    transform: scale(var(--push, 1.015));
   }
 
   .layer:first-child {

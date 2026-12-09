@@ -8,41 +8,55 @@ import styles from "./hero.module.css";
  * Scroll-driven Cycles image sequence (Phase 10 hybrid renderer).
  *
  * Frames come from /residence/journey/manifest.json (rendered from the
- * approved Blender camera journey). Each frame carries its journey position
- * `at` (0-1), so a partially rendered sequence still plays correctly.
+ * authored Blender camera journey). The manifest identifies each frame.
+ * Incomplete or sparse renders fall back to the published stills.
  * If no manifest is available the legacy 12-still set is used instead.
  *
  * - smooth: the shown position eases toward the scroll position (forward and back)
- * - progressive: a sparse skeleton across the whole journey loads first, then
- *   the frames around the current position, biased toward scroll direction
+ * - progressive: loads the frames around the current position, biased toward
+ *   scroll direction
  * - responsive: small (720 px) or large (<=1600 px) tier by canvas pixel width
  * - memory: decoded ImageBitmaps are capped per tier, farthest frames are
  *   closed first, requests for evicted frames are aborted, everything is
  *   released when the hero leaves the viewport or the tab is hidden
  */
 
-type Frame = { url: (tier: Tier) => string; at: number };
+type Frame = { url: (tier: Tier) => string; at: number; isPlan?: boolean };
 type Tier = "small" | "large";
-type Manifest = { frames: { id: string; at: number }[] };
+type Manifest = {
+  frameStart: number;
+  frameEnd: number;
+  frames: { id: string; frame: number }[];
+};
 
 const JOURNEY = "/residence/journey";
-const LEGACY_KEYS = [0, .11, .22, .34, .40, .48, .56, .64, .70, .80, .90, 1];
+const LEGACY_KEYS = [0, .14, .28, .46, .52, .56, .62, .72, .78, .85, .92, 1];
 const legacy: Frame[] = LEGACY_KEYS.map((at, index) => ({
   at,
-  url: tier => `/residence/cinematic-v1/${tier}/${String(index).padStart(2, "0")}.webp`,
+  isPlan: index >= 4 && index <= 7,
+  url: tier => `/residence/cinematic-v2/${tier}/${String(index).padStart(2, "0")}.webp`,
 }));
 
-const BUDGET: Record<Tier, number> = { small: 48, large: 30 };
+const BUDGET: Record<Tier, number> = { small: 24, large: 12 };
 const CONCURRENCY = 4;
 const EASE_MS = 110;
 
 let manifestPromise: Promise<Frame[]> | undefined;
 function loadFrames(): Promise<Frame[]> {
-  manifestPromise ??= fetch(`${JOURNEY}/manifest.json`, { cache: "force-cache" })
+  manifestPromise ??= fetch(`${JOURNEY}/manifest.json`)
     .then(response => (response.ok ? response.json() as Promise<Manifest> : Promise.reject()))
-    .then(({ frames }) => {
-      if (!frames?.length) throw new Error("empty");
-      return frames.map(({ id, at }) => ({ at, url: (tier: Tier) => `${JOURNEY}/${tier}/${id}.webp` }));
+    .then(({ frameStart, frameEnd, frames }) => {
+      const span = frameEnd - frameStart;
+      if (!(span > 0) || frames?.[0]?.frame !== frameStart || frames.at(-1)?.frame !== frameEnd ||
+          frames.some(({ id, frame }, index) =>
+            !Number.isInteger(frame) || id !== String(frame).padStart(4, "0") ||
+            (index > 0 && (frame <= frames[index - 1].frame || frame - frames[index - 1].frame > 4)))) {
+        throw new Error("Incomplete camera journey");
+      }
+      return frames.map(({ id, frame }) => ({
+        at: (frame - frameStart) / span,
+        url: (tier: Tier) => `${JOURNEY}/${tier}/${id}.webp`,
+      }));
     })
     .catch(() => legacy);
   return manifestPromise;
@@ -84,45 +98,43 @@ export default function CinematicSequence({ progress }: { progress: MotionValue<
     let disposed = false;
     let animation = 0;
     let last = 0;
-    let painted = "";
+    let painted = -1;
 
     function nearestLoaded(index: number) {
       if (images.has(index)) return index;
-      for (let d = 1; d < frames.length; d++) {
-        if (images.has(index - d)) return index - d;
-        if (images.has(index + d)) return index + d;
-      }
+      if (images.has(index - 1)) return index - 1;
+      if (images.has(index + 1)) return index + 1;
       return -1;
     }
 
-    function cover(bitmap: ImageBitmap, alpha: number) {
-      const scale = Math.max(surface.width / bitmap.width, surface.height / bitmap.height);
+    function drawFrame(bitmap: ImageBitmap, isPlan?: boolean) {
+      const fit = isPlan ? Math.min : Math.max;
+      const scale = fit(surface.width / bitmap.width, surface.height / bitmap.height);
       const width = bitmap.width * scale;
       const height = bitmap.height * scale;
-      painter.globalAlpha = alpha;
-      painter.drawImage(bitmap, (surface.width - width) / 2, (surface.height - height) / 2, width, height);
+      const x = (surface.width - width) / 2;
+      const y = (surface.height - height) / 2;
+      // Extend the neutral backdrop around the complete plan.
+      if (isPlan && y > 0) {
+        painter.drawImage(bitmap, 0, 0, bitmap.width, 1, 0, 0, surface.width, y + 1);
+        painter.drawImage(bitmap, 0, bitmap.height - 1, bitmap.width, 1,
+          0, y + height - 1, surface.width, y + 1);
+      }
+      if (isPlan && x > 0) {
+        painter.drawImage(bitmap, 0, 0, 1, bitmap.height, 0, 0, x + 1, surface.height);
+        painter.drawImage(bitmap, bitmap.width - 1, 0, 1, bitmap.height,
+          x + width - 1, 0, x + 1, surface.height);
+      }
+      painter.drawImage(bitmap, x, y, width, height);
     }
 
     function paint() {
       if (!frames.length) return;
-      const low = Math.floor(shown);
-      const high = Math.min(low + 1, frames.length - 1);
-      const mix = shown - low;
-      let key: string;
-      if (images.has(low) && images.has(high)) {
-        key = `${low}:${high}:${mix.toFixed(3)}`;
-        if (key === painted) return;
-        cover(images.get(low)!, 1);
-        if (high !== low && mix > 0.002) cover(images.get(high)!, mix);
-      } else {
-        const index = nearestLoaded(Math.round(shown));
-        if (index < 0) return;
-        key = `n${index}`;
-        if (key === painted) return;
-        cover(images.get(index)!, 1);
-      }
-      painter.globalAlpha = 1;
-      painted = key;
+      const index = nearestLoaded(Math.round(shown));
+      const bitmap = images.get(index);
+      if (!bitmap || index === painted) return;
+      drawFrame(bitmap, frames[index].isPlan);
+      painted = index;
       surface.dataset.ready = "true";
       surface.dataset.frame = shown.toFixed(2);
     }
@@ -145,18 +157,12 @@ export default function CinematicSequence({ progress }: { progress: MotionValue<
       const center = Math.round(target);
       const count = frames.length;
       const order: number[] = [Math.floor(target), Math.ceil(target)];
-      const ahead = tier === "small" ? 16 : 12;
+      const ahead = tier === "small" ? 8 : 5;
       for (let d = 1; d <= ahead; d++) {
         order.push(center + d * direction);
         if (d <= 4) order.push(center - d * direction);
       }
-      // sparse skeleton over the whole journey so fast scrubbing always has a nearby frame
-      const stride = Math.max(1, Math.ceil(count / 12));
-      const skeleton: number[] = [];
-      for (let i = 0; i < count; i += stride) skeleton.push(i);
-      skeleton.push(count - 1);
-      skeleton.sort((a, b) => Math.abs(a - target) - Math.abs(b - target));
-      const unique = [...new Set([...order, ...skeleton].filter(i => i >= 0 && i < count))];
+      const unique = [...new Set(order.filter(i => i >= 0 && i < count))];
       return unique.slice(0, BUDGET[tier || "small"]);
     }
 
@@ -183,7 +189,6 @@ export default function CinematicSequence({ progress }: { progress: MotionValue<
           .then(bitmap => {
             if (controller.signal.aborted || current !== tier) { bitmap.close(); return; }
             images.set(index, bitmap);
-            painted = "";
             schedule();
           })
           .catch(() => { if (!controller.signal.aborted) failed.add(index); })
@@ -201,7 +206,7 @@ export default function CinematicSequence({ progress }: { progress: MotionValue<
       requests.clear();
       images.clear();
       failed.clear();
-      painted = "";
+      painted = -1;
     }
 
     function resize() {
@@ -215,7 +220,8 @@ export default function CinematicSequence({ progress }: { progress: MotionValue<
       if (surface.width !== w || surface.height !== h) {
         surface.width = w;
         surface.height = h;
-        painted = "";
+        painted = -1;
+        delete surface.dataset.ready;
       }
       schedule();
       load();

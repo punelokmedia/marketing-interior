@@ -1,18 +1,18 @@
 // Phase 10: Blender PNG masters -> responsive WebP sequence + manifest.
 //
-//   node scripts/build-journey-frames.mjs [masterWidth=1280]
+//   node scripts/build-journey-frames.mjs [masterWidth=1280] [samples=96]
 //
-// Reads  assets/journey-frames/<masterWidth>/fNNNN.png  (journey frame numbers)
+// Reads assets/journey-frames/<masterWidth>-<samples>spp-v2/fNNNN.png
 // Writes public/residence/journey/{large,small}/NNNN.webp, poster.webp, manifest.json
-// Only frames that exist are listed, so a partially rendered sequence still works
-// (the player interpolates between whatever frames are available).
-import { readdir, mkdir, readFile, writeFile, stat } from "node:fs/promises";
+// Publish only a complete timeline at four-frame spacing or finer.
+import { readdir, mkdir, readFile, writeFile, stat, rename } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
 const root = path.resolve(import.meta.dirname, "..");
 const masterWidth = Number(process.argv[2] ?? 1280);
-const source = path.join(root, "assets", "journey-frames", String(masterWidth));
+const samples = Number(process.argv[3] ?? 96);
+const source = path.join(root, "assets", "journey-frames", `${masterWidth}-${samples}spp-v2`);
 const target = path.join(root, "public", "residence", "journey");
 const journey = JSON.parse(await readFile(path.join(root, "public", "residence", "camera-journey.json"), "utf8"));
 const { frameStart, frameEnd } = journey;
@@ -24,7 +24,11 @@ const sizes = {
 };
 
 const files = (await readdir(source)).filter(name => /^f\d{4}\.png$/.test(name)).sort();
-if (!files.length) throw new Error(`No frames in ${source}`);
+const frameNumbers = files.map(name => Number(name.slice(1, 5)));
+if (frameNumbers[0] !== frameStart || frameNumbers.at(-1) !== frameEnd ||
+    frameNumbers.some((frame, index) => index > 0 && frame - frameNumbers[index - 1] > 4)) {
+  throw new Error(`Incomplete camera journey in ${source}. Render frames ${frameStart}–${frameEnd} with gaps of four frames or less.`);
+}
 for (const tier of Object.keys(sizes)) await mkdir(path.join(target, tier), { recursive: true });
 
 const frames = [];
@@ -37,8 +41,10 @@ for (const name of files) {
     const out = path.join(target, tier, `${id}.webp`);
     const fresh = await stat(out).then(o => stat(input).then(i => o.mtimeMs >= i.mtimeMs)).catch(() => false);
     if (!fresh) {
+      const temporary = `${out}.partial.webp`;
       await sharp(input).resize({ width, withoutEnlargement: true })
-        .webp({ quality, smartSubsample: true, effort: 5 }).toFile(out);
+        .webp({ quality, smartSubsample: true, effort: 5 }).toFile(temporary);
+      await rename(temporary, out);
     }
     bytes[tier] += (await stat(out)).size;
   }
@@ -66,6 +72,8 @@ const manifest = {
   chapters: journey.chapters,
   frames,
 };
-await writeFile(path.join(target, "manifest.json"), JSON.stringify(manifest));
+const manifestPath = path.join(target, "manifest.json");
+await writeFile(`${manifestPath}.tmp`, JSON.stringify(manifest));
+await rename(`${manifestPath}.tmp`, manifestPath);
 const mb = n => (n / 1048576).toFixed(1);
 console.log(`${frames.length} frames -> large ${mb(bytes.large)} MB, small ${mb(bytes.small)} MB`);

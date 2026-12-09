@@ -6,13 +6,12 @@ import Link from "next/link";
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import OpenQuoteButton from "../OpenQuoteButton";
-import CinematicSequence from "./cinematic-sequence";
+import { chapterAt, chapters } from "./walkthrough-path";
 import styles from "./hero.module.css";
 
 const ResidenceCanvas = dynamic(() => import("./residence-canvas"), { ssr: false });
-const scenes = ["The residence", "Inside the plan", "The living room"];
-// first frame of the approved journey (same camera as the Phase 8 golden-hour still)
-const POSTER = "/residence/approved/golden-exterior-1600.webp";
+const CinematicWalkthrough = dynamic(() => import("./cinematic-walkthrough"), { ssr: false });
+const POSTER = "/residence/cinematic-v2/poster.webp";
 
 export default function ResidentialHero() {
   const hero = useRef<HTMLElement>(null);
@@ -52,8 +51,7 @@ export default function ResidentialHero() {
       gsap.registerPlugin(ScrollTrigger);
       const update = ({ progress: value }: { progress: number }) => {
         progress.set(value);
-        // chapter boundaries of the Phase 9 journey: cutaway starts at frame 490, terrace at 740 (of 984)
-        setStage(value < .49 ? 0 : value < .75 ? 1 : 2);
+        setStage(chapterAt(value));
       };
       const trigger = ScrollTrigger.create({
         trigger: element,
@@ -83,7 +81,7 @@ export default function ResidentialHero() {
         <div className={styles.media} aria-hidden="true">
           <Image src={POSTER} fill sizes="100vw" alt="" preload />
         </div>
-        {mode === "cinematic" && <CinematicSequence progress={progress} />}
+        {mode === "cinematic" && <CinematicWalkthrough progress={progress} paused={exploring} />}
         <motion.div className={styles.scrim} aria-hidden="true" style={{ opacity: shade }} />
         <motion.div
           className={styles.intro}
@@ -98,7 +96,7 @@ export default function ResidentialHero() {
           </div>
         </motion.div>
         <div className={styles.footer}>
-          <span className={styles.chapter} aria-hidden="true"><b>0{stage + 1}</b>{scenes[stage]}</span>
+          <span className={styles.chapter} aria-hidden="true"><b>{String(stage + 1).padStart(2, "0")}</b>{chapters[stage][1]}</span>
           <div className={styles.track} aria-hidden="true"><motion.div style={{ scaleX: progress }} /></div>
           <span className={styles.indicator} aria-hidden="true"><span />Scroll</span>
           <button type="button" className={styles.explore} onClick={() => {

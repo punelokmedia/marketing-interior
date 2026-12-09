@@ -4,13 +4,16 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/residence/cinematic-v1/:path*",
+        source: "/residence/:version(cinematic-v1|cinematic-v2|photographic-v1)/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
-        // journey frames keep their file names when re-rendered, so cache for a day, revalidate after
-        source: "/residence/journey/:path*",
+        source: "/residence/journey/:tier(small|large)/:frame",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+      {
+        source: "/residence/journey/manifest.json",
+        headers: [{ key: "Cache-Control", value: "public, no-cache" }],
       },
     ];
   },

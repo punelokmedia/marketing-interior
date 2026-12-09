@@ -44,8 +44,8 @@ export default function WhatWeOffer() {
           </h2>
           <div className="relative mt-10 aspect-[4/3] overflow-hidden">
             <Image
-              src="/residence/approved/travertine-oak-1600.webp"
-              alt="Close-up of honed travertine and oak finishes in the Benz residence"
+              src="/residence/cinematic-v2/finishes.webp"
+              alt="Detail of the honed travertine and woven furnishings in the Benz residence"
               fill
               sizes="(min-width: 1024px) 38vw, 100vw"
               className="object-cover"

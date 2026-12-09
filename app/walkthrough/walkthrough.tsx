@@ -51,9 +51,7 @@ export default function Walkthrough() {
       const position = fraction * lastChapter;
       const lower = Math.floor(position);
       const upper = Math.min(lastChapter, lower + 1);
-      const blend = clamp((position - lower - 0.55) / 0.45);
-      const easedBlend = blend * blend * (3 - 2 * blend);
-      const chapter = easedBlend >= 0.5 ? upper : lower;
+      const chapter = position - lower >= 0.775 ? upper : lower;
 
       progress.set(fraction);
       if (current !== chapter) {
@@ -68,15 +66,12 @@ export default function Walkthrough() {
         });
       }
 
-      if (loaded.current.has(lower)) baseLayer = lower;
-      else if (loaded.current.has(chapter)) baseLayer = chapter;
+      if (loaded.current.has(chapter)) baseLayer = chapter;
+      else if (loaded.current.has(lower)) baseLayer = lower;
 
       layers.current.forEach((layer, index) => {
         if (!layer) return;
-        const top = upper !== lower && index === upper && loaded.current.has(index);
-        layer.style.opacity = String(top ? (baseLayer === index ? 1 : easedBlend) : Number(index === baseLayer));
-        layer.style.zIndex = top ? "1" : "0";
-        layer.style.setProperty("--push", String(1.015 + clamp(position - index) * 0.075));
+        layer.style.opacity = String(Number(index === baseLayer));
       });
 
       const video = film.current;

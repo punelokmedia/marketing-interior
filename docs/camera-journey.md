@@ -42,3 +42,11 @@ The roof (`Benz cutaway roof`) and the ceiling carrier are driven by the active 
 1. Review `assets/camera-journey-previews/phase9-journey-preview-640x360_*.mp4`.
 2. Edit `KEYS` / `CUTAWAY_KEYS` in the generator and re-run it if anything changes.
 3. Only after approval: full-resolution Cycles render and site integration.
+
+## Scroll walkthrough
+
+The homepage uses a single scroll position to evaluate the camera, chapter label and elevator doors. The camera follows a shape-preserving cubic spline in Blender metres. It maintains a 1.60 m eye height on finished floors and uses a fixed 47-degree vertical field of view on desktop (57 degrees in portrait).
+
+The ground-level lobby and apartment use the photographic exterior and apartment models. A through-car lift connects their two floor levels. Its doors are closed during the scene handoffs. The bedroom route returns through the living area to reach the existing balcony opening. The browser shares the exterior neighborhood geometry with the apartment view.
+
+The Blender edit is saved as `assets/benz-residence-cinematic-walkthrough.blend`. Select `BENZ | Cinematic walkthrough edit` for the full 24 fps sequence. The arrival, lift and apartment scenes retain separate lighting and share the same animated camera. Rebuild the file by opening `assets/photographic-lighting/benz-residence-photographic.blend` and running `scripts/blender/build_walkthrough_camera.py`. The script reads the website camera marks and passage dimensions.

@@ -12,6 +12,7 @@ export type WalkthroughAssets = {
 };
 
 export const assets: WalkthroughAssets = {};
+const photographicStills = "/residence/photographic-v1/stills";
 
 export const chapters = [
   {
@@ -19,7 +20,7 @@ export const chapters = [
     label: "Exterior",
     title: "A residence in seven views",
     copy: "A Benz Architecture & Interiors concept, from the street to the spaces within.",
-    image: "/walkthrough/exterior.webp",
+    image: `${photographicStills}/exterior.webp`,
     position: "56% center",
   },
   {
@@ -27,7 +28,7 @@ export const chapters = [
     label: "Apartment",
     title: "Inside the apartment",
     copy: "From above, see how the living spaces connect and where the plan makes room for privacy.",
-    image: "/walkthrough/apartment.webp",
+    image: `${photographicStills}/apartment.webp`,
     position: "center",
   },
   {
@@ -35,7 +36,7 @@ export const chapters = [
     label: "Living room",
     title: "Living room",
     copy: "Daylight filters through full-height curtains, softening the wood, stone and upholstery.",
-    image: "/walkthrough/living.webp",
+    image: `${photographicStills}/living.webp`,
     position: "center",
   },
   {
@@ -43,7 +44,7 @@ export const chapters = [
     label: "Kitchen & dining",
     title: "Kitchen & dining",
     copy: "Stone worktops, integrated cabinetry and pendant lighting frame the places where people gather.",
-    image: "/walkthrough/kitchen.webp",
+    image: `${photographicStills}/kitchen.webp`,
     position: "center",
   },
   {
@@ -51,7 +52,7 @@ export const chapters = [
     label: "Master bedroom",
     title: "Master bedroom",
     copy: "Layered bedding, textured walls and warm bedside lighting set a quieter pace.",
-    image: "/walkthrough/bedroom.webp",
+    image: `${photographicStills}/bedroom.webp`,
     position: "center",
   },
   {
@@ -59,7 +60,7 @@ export const chapters = [
     label: "Bathroom",
     title: "Bathroom",
     copy: "Honed stone and clear glass carry soft light from the vanity to the shower.",
-    image: "/walkthrough/bathroom.webp",
+    image: `${photographicStills}/bathroom.webp`,
     position: "55% center",
   },
   {
