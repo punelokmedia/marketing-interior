@@ -36,24 +36,22 @@ export default function Navbar() {
   const servicesButton = useRef<HTMLButtonElement>(null);
   const mobileButton = useRef<HTMLButtonElement>(null);
   const bar = useRef<HTMLElement>(null);
-  const logoOnly = pathname === "/" && overHomeHero;
+  const logoOnly = pathname === "/" && overHomeHero && !overDarkSection;
 
   useEffect(() => {
     const overlay = document.querySelector<HTMLElement>("[data-nav-overlay]");
     const darkSections = Array.from(document.querySelectorAll<HTMLElement>("[data-nav-tone='dark']"));
     const update = () => {
       const overlayBottom = overlay?.getBoundingClientRect().bottom ?? 0;
+      const bounds = bar.current?.getBoundingClientRect();
+      const overlapsDarkSection = bounds ? darkSections.some((section) => {
+        const { top, bottom } = section.getBoundingClientRect();
+        return top < bounds.bottom && bottom > bounds.top;
+      }) : false;
       const insideHomeHero = pathname === "/" && overlayBottom > 0;
       setOverHomeHero(insideHomeHero);
-      const bounds = bar.current?.getBoundingClientRect();
-      if (bounds) {
-        const center = bounds.top + bounds.height / 2;
-        setOverDarkSection(darkSections.some((section) => {
-          const { top, bottom } = section.getBoundingClientRect();
-          return top <= center && bottom >= center;
-        }));
-      }
-      if (insideHomeHero) {
+      setOverDarkSection(overlapsDarkSection);
+      if (insideHomeHero && !overlapsDarkSection) {
         setMobileOpen(false);
         setServicesOpen(false);
       }

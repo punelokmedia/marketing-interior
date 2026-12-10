@@ -10,6 +10,7 @@
 }
 
 .header[data-tone="dark"] { color: #fff; }
+.header[data-tone="dark"] .bar { background: rgb(24 21 15 / .94); }
 
 .bar {
   display: flex;
@@ -36,6 +37,7 @@
 }
 
 .logo img { width: 85.53%; height: auto; }
+.header[data-tone="dark"] .logo { background: #faf7f2; }
 .header[data-logo-only="true"] { pointer-events: none; }
 .header[data-logo-only="true"] .bar {
   background: transparent;

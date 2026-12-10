@@ -27,7 +27,7 @@ export default async function EstimatePage({ params }: Props) {
   if (!config) notFound();
   return (
     <div className="bg-stone-50 pb-16 text-slate-900">
-      <section className="bg-slate-950 px-6 pb-24 pt-36 text-white md:pt-44">
+      <section data-nav-tone="dark" className="bg-slate-950 px-6 pb-24 pt-36 text-white md:pt-44">
         <div className="mx-auto max-w-4xl">
           <Link href="/#home-estimates" className="text-sm text-white/80 underline underline-offset-4">← Back to estimates</Link>
           <p className="mt-8 text-sm font-bold uppercase tracking-widest text-red-400">{config.title} Interior Cost Calculator</p>
