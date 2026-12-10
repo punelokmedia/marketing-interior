@@ -5,19 +5,19 @@ import InteriorCard from "./Interiorcard";
 const interiors = [
   {
     title: "Modular Kitchen",
-    image: "https://picsum.photos/seed/whatwedo-kitchen/1200/900",
+    image: "/kitchen-interior/ImgHunt_Pinterest_20260905_a0df66c467b3784d415f7bda26b1aa8d.jpeg",
   },
   {
     title: "Wardrobe",
-    image: "https://picsum.photos/seed/whatwedo-wardrobe/1200/900",
+    image: "/Wardrobe-Storage/ImgHunt_Pinterest_20260905_516315448f0cc40d49da0d3f9b427924.jpeg",
   },
   {
     title: "Living Room",
-    image: "https://picsum.photos/seed/whatwedo-living/1200/900",
+    image: "/walkthrough/living.webp",
   },
   {
     title: "Bedroom",
-    image: "https://picsum.photos/seed/whatwedo-bedroom/1200/900",
+    image: "/bedroom/ImgHunt_Pinterest_20260905_cd600f14b1d43eec0e68192b25af814b.jpeg",
   },
 ];
 

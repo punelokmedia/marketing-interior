@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
+import LeadVerification from "./LeadVerification";
 import { submitLeadToWeb3Forms } from "../lib/web3forms";
 
 type QuoteModalProps = {
@@ -33,7 +34,7 @@ export default function QuoteModal({ open, onClose }: QuoteModalProps) {
 
   if (!open) return null;
 
-  const onSubmit = async (data: QuoteFormValues) => {
+  const onSubmit = async (data: QuoteFormValues, form: HTMLFormElement) => {
     setIsSubmitting(true);
     setSubmitError("");
     setSubmitSuccess("");
@@ -54,7 +55,7 @@ export default function QuoteModal({ open, onClose }: QuoteModalProps) {
         message: structuredMessage,
         source: "Get Free Quote Popup",
         whatsappUpdates: data.whatsappUpdates,
-      });
+      }, form);
 
       setSubmitSuccess("Thank you! Your details have been submitted successfully.");
       reset();
@@ -98,7 +99,7 @@ export default function QuoteModal({ open, onClose }: QuoteModalProps) {
           {step}/2
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={(event) => { const form = event.currentTarget; void handleSubmit((data) => onSubmit(data, form))(event); }}>
           {/* STEP 1 */}
           {step === 1 && (
             <>
@@ -213,6 +214,8 @@ export default function QuoteModal({ open, onClose }: QuoteModalProps) {
                   )}
                 </div>
 
+                <LeadVerification />
+
                 {/* BUTTONS */}
                 <div className="flex justify-between items-center">
                   <button
@@ -250,7 +253,7 @@ export default function QuoteModal({ open, onClose }: QuoteModalProps) {
           {/* TERMS */}
           <p className="text-xs text-gray-400 text-center mt-6">
             By submitting, you agree to our{" "}
-            <span className="text-red-500">privacy policy</span>
+            <a href="/privacy" className="text-red-600 underline">privacy policy</a>
           </p>
         </form>
       </motion.div>

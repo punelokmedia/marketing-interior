@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
+import LeadVerification from "./LeadVerification";
 import { submitLeadToWeb3Forms } from "../lib/web3forms";
 
 type QuoteFormProps = {
@@ -30,7 +31,7 @@ export default function QuoteModal({ onClose }: QuoteFormProps) {
     formState: { errors },
   } = useForm<QuoteFormValues>();
 
-  const onSubmit = async (data: QuoteFormValues) => {
+  const onSubmit = async (data: QuoteFormValues, form: HTMLFormElement) => {
     setIsSubmitting(true);
     setSubmitError("");
     setSubmitSuccess("");
@@ -51,7 +52,7 @@ export default function QuoteModal({ onClose }: QuoteFormProps) {
         message: structuredMessage,
         source: "Homepage Quote Form",
         whatsappUpdates: data.whatsappUpdates,
-      });
+      }, form);
 
       setSubmitSuccess("Thank you! Your details have been submitted successfully.");
       reset();
@@ -83,7 +84,7 @@ export default function QuoteModal({ onClose }: QuoteFormProps) {
         {step}/2
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={(event) => { const form = event.currentTarget; void handleSubmit((data) => onSubmit(data, form))(event); }}>
         {/* STEP 1 */}
         {step === 1 && (
           <>
@@ -192,6 +193,8 @@ export default function QuoteModal({ onClose }: QuoteFormProps) {
                 )}
               </div>
 
+              <LeadVerification />
+
               {/* BUTTONS */}
               <div className="flex justify-between items-center">
                 <button
@@ -229,7 +232,7 @@ export default function QuoteModal({ onClose }: QuoteFormProps) {
         {/* TERMS */}
         <p className="text-xs text-gray-400 text-center mt-6">
           By submitting, you agree to our{" "}
-          <span className="text-red-500">privacy policy</span>
+          <a href="/privacy" className="text-red-600 underline">privacy policy</a>
         </p>
       </form>
     </motion.div>

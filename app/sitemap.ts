@@ -17,6 +17,7 @@ const staticRoutes = [
   "/designs/3bhk",
   "/gallery",
   "/location",
+  "/privacy",
   "/services",
   "/walkthrough",
   "/services/Custom-interiorpage",

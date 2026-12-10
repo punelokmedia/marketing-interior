@@ -39,7 +39,7 @@ for (let y = 0; y < height / 2; y++) for (let x = 0; x < width; x++) {
   if (value > peak) { peak = value; sunX = x; sunY = y; }
 }
 // Centroid of the bright core gives a steadier direction than the single peak pixel.
-let weight = 0, cx = 0, cy = 0, cz = 0;
+let cx = 0, cy = 0, cz = 0;
 for (let y = Math.max(0, sunY - 40); y < Math.min(height, sunY + 40); y++) {
   for (let x = sunX - 40; x < sunX + 40; x++) {
     const wrapped = (x + width) % width;
@@ -49,7 +49,6 @@ for (let y = Math.max(0, sunY - 40); y < Math.min(height, sunY + 40); y++) {
     cx += value * Math.cos(lat) * Math.cos(lon);
     cy += value * Math.sin(lat);
     cz += value * Math.cos(lat) * Math.sin(lon);
-    weight += value;
   }
 }
 const sunLat = Math.atan2(cy, Math.hypot(cx, cz));

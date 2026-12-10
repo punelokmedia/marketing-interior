@@ -12,6 +12,7 @@ import {
   FaShieldAlt,
 } from "react-icons/fa";
 import { MdOutlineEmail } from "react-icons/md";
+import LeadVerification from "../components/LeadVerification";
 import { submitLeadToWeb3Forms } from "../lib/web3forms";
 
 type ContactFormData = {
@@ -79,6 +80,7 @@ export default function ContactPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
     setIsSubmitting(true);
     setSubmitError("");
     setSubmitted(false);
@@ -98,7 +100,7 @@ export default function ContactPage() {
         phone: formData.phone,
         message: structuredMessage,
         source: "Contact Page",
-      });
+      }, form);
 
       setSubmitted(true);
       setFormData({
@@ -285,6 +287,7 @@ export default function ContactPage() {
               />
             </div>
 
+            <LeadVerification />
             <motion.button
               type="submit"
               whileHover={{ y: -2, scale: 1.01 }}
@@ -317,7 +320,7 @@ export default function ContactPage() {
 
             <div className="mt-6 flex items-center gap-2 text-xs text-slate-500">
               <FaShieldAlt className="text-emerald-600" />
-              Your details are safe and kept private.
+              <a href="/privacy" className="underline">How we use your information</a>
             </div>
           </motion.form>
         </div>

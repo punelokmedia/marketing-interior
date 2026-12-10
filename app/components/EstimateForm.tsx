@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { EstimateConfig } from "../lib/estimates";
+import LeadVerification from "./LeadVerification";
 import { submitLeadToWeb3Forms } from "../lib/web3forms";
 
 type Values = {
@@ -24,7 +25,7 @@ export default function EstimateForm({ service, config }: { service: string; con
   const submitting = useRef(false);
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<Values>({ defaultValues: { services: [], details: {} } });
 
-  const onSubmit = async (values: Values) => {
+  const onSubmit = async (values: Values, form: HTMLFormElement) => {
     if (submitting.current) return;
     submitting.current = true;
     setError("");
@@ -34,7 +35,7 @@ export default function EstimateForm({ service, config }: { service: string; con
         source: `${config.title} Estimate`,
         message: "",
         estimate: { service, city: values.city.trim(), details: values.details, services: values.services, startDate: values.startDate, requirements: values.requirements.trim() },
-      });
+      }, form);
       setSuccess(true);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Unable to submit. Please try again.");
@@ -52,7 +53,7 @@ export default function EstimateForm({ service, config }: { service: string; con
 
   const errorText = (id: string, message?: string) => message ? <p id={`${id}-error`} role="alert" className="mt-2 text-sm text-red-700">{message}</p> : null;
   return (
-    <form noValidate onSubmit={(event) => { void handleSubmit(onSubmit)(event); }} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-10">
+    <form noValidate onSubmit={(event) => { const form = event.currentTarget; void handleSubmit((values) => onSubmit(values, form))(event); }} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-10">
       <p className="mb-7 text-sm leading-6 text-slate-600">All fields are required except Additional Requirements. Our team will contact you with an estimate based on your selections.</p>
       <fieldset disabled={isSubmitting} className="grid min-w-0 gap-6 sm:grid-cols-2 disabled:opacity-70">
         {([
@@ -111,6 +112,8 @@ export default function EstimateForm({ service, config }: { service: string; con
         </div>
         <div className="sm:col-span-2">
           {error && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
+          <a href="/privacy" className="text-sm underline">How we use your information</a>
+      <LeadVerification />
           <button type="submit" disabled={isSubmitting} className="w-full rounded-full bg-red-600 px-6 py-4 font-bold text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-600 disabled:cursor-wait disabled:opacity-70 sm:w-auto">
             {isSubmitting ? "Submitting…" : "Get My Approximate Cost"}
           </button>

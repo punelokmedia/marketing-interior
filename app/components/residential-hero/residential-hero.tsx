@@ -18,6 +18,7 @@ export default function ResidentialHero() {
   const [mode, setMode] = useState<"static" | "cinematic">("static");
   const [stage, setStage] = useState(0);
   const [hasScrolled, setHasScrolled] = useState(false);
+  const [mobileWalkthrough, setMobileWalkthrough] = useState(false);
   const progress = useMotionValue(0);
   const walkthroughOpacity = useTransform(progress, [0, 0.008], [0, 1]);
   const fade = useTransform(progress, [0, 0.08, 0.26], [1, 1, 0]);
@@ -29,6 +30,7 @@ export default function ResidentialHero() {
     const element = hero.current;
     if (!element) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mobile = window.matchMedia("(max-width: 767px), (pointer: coarse)");
     const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection;
     let disposed = false;
     let cleanup: (() => void) | undefined;
@@ -41,7 +43,7 @@ export default function ResidentialHero() {
       progress.set(0);
       setStage(0);
 
-      if (reduced.matches || connection?.saveData) {
+      if (reduced.matches || ((connection?.saveData || mobile.matches) && !mobileWalkthrough)) {
         setHasScrolled(false);
         setMode("static");
         return;
@@ -68,14 +70,16 @@ export default function ResidentialHero() {
     const refresh = () => { void configure().catch(() => { if (!disposed) setMode("static"); }); };
     refresh();
     reduced.addEventListener("change", refresh);
+    mobile.addEventListener("change", refresh);
     connection?.addEventListener("change", refresh);
     return () => {
       disposed = true;
       cleanup?.();
       reduced.removeEventListener("change", refresh);
+      mobile.removeEventListener("change", refresh);
       connection?.removeEventListener("change", refresh);
     };
-  }, [progress]);
+  }, [progress, mobileWalkthrough]);
 
   return (
     <section ref={hero} className={styles.hero} data-mode={mode} data-nav-overlay aria-labelledby="benz-hero-title">
@@ -102,6 +106,11 @@ export default function ResidentialHero() {
           <div className={styles.actions}>
             <Link href="/gallery" className="lux-btn lux-btn--bronze">Explore Our Projects</Link>
             <OpenQuoteButton className="lux-btn lux-btn--ghost-light" label="Book a Consultation" />
+            {!mobileWalkthrough && mode === "static" && (
+              <button type="button" className={styles.mobileWalkthrough} onClick={() => setMobileWalkthrough(true)}>
+                Enable 3D walkthrough
+              </button>
+            )}
           </div>
         </motion.div>
         <div className={styles.footer}>

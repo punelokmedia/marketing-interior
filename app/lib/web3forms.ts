@@ -1,4 +1,5 @@
 import type { EstimatePayload } from "./estimates";
+import { turnstile } from "../components/LeadVerification";
 
 type LeadPayload = {
   name: string;
@@ -10,31 +11,23 @@ type LeadPayload = {
   estimate?: EstimatePayload;
 };
 
-export async function submitLeadToWeb3Forms(payload: LeadPayload) {
-  const pageUrl = typeof window !== "undefined" ? window.location.href : "";
+export async function submitLeadToWeb3Forms(payload: LeadPayload, form: HTMLFormElement) {
+  const token = new FormData(form).get("cf-turnstile-response");
+  if (!token) throw new Error("Complete the verification before submitting, or call +91 90677 77030.");
+  const widget = form.querySelector<HTMLElement>("[data-turnstile-widget]")?.dataset.turnstileWidget;
 
-  const response = await fetch("/api/leads", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      name: payload.name,
-      email: payload.email,
-      phone: payload.phone,
-      message: payload.message,
-      source: payload.source,
-      whatsappUpdates: payload.whatsappUpdates,
-      estimate: payload.estimate,
-      pageUrl,
-    }),
-  });
-
-  const result = await response.json();
-
-  if (!response.ok || !result.success) {
-    throw new Error(result.message || "Unable to submit form right now.");
+  try {
+    const response = await fetch("/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, pageUrl: window.location.pathname, token }),
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok || !result?.success) {
+      throw new Error(result?.message || "Unable to submit form right now.");
+    }
+    return result;
+  } finally {
+    if (widget && form.isConnected) turnstile()?.reset(widget);
   }
-
-  return result;
 }

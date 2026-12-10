@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   ],
 
   alternates: {
-    canonical: "https://benzarc.com",
+    canonical: "./",
   },
 
   robots: {
@@ -127,11 +127,6 @@ const structuredData = {
       name: "Benz Architecture",
       publisher: {
         "@id": "https://benzarc.com/#organization",
-      },
-      potentialAction: {
-        "@type": "SearchAction",
-        target: "https://benzarc.com/search?q={search_term_string}",
-        "query-input": "required name=search_term_string",
       },
     },
     {

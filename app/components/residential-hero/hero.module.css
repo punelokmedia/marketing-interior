@@ -127,6 +127,20 @@
 
 .hero[data-mode="static"] .footer { display: none; }
 
+.mobileWalkthrough { display: none; }
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 767px),
+       (prefers-reduced-motion: no-preference) and (pointer: coarse) {
+  .mobileWalkthrough {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
 @media (max-width: 767px) {
   .hero { height: 460svh; }
   .intro { padding: 6rem 4.4rem calc(10.5rem + env(safe-area-inset-bottom)) 1.4rem; }

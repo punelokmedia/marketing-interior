@@ -1,12 +1,34 @@
+import { createHmac } from "node:crypto";
+import { isIP } from "node:net";
 import { after } from "next/server";
 import { estimates, formatEstimateMessage } from "../../lib/estimates";
 
-type SupabaseError = {
-  code?: string;
-  message?: string;
-  details?: string;
-  hint?: string;
-};
+const maxBodyBytes = 64_000;
+class BodyTooLarge extends Error {}
+
+async function readLeadBody(request: Request): Promise<unknown> {
+  if (Number(request.headers.get("content-length")) > maxBodyBytes) throw new BodyTooLarge();
+  const reader = request.body?.getReader();
+  if (!reader) throw new Error("Missing body");
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let raw = "";
+  let length = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      length += value.byteLength;
+      if (length > maxBodyBytes) throw new BodyTooLarge();
+      raw += decoder.decode(value, { stream: true });
+    }
+    return JSON.parse(raw + decoder.decode());
+  } catch (error) {
+    void reader.cancel().catch(() => {});
+    throw error;
+  } finally {
+    reader.releaseLock();
+  }
+}
 
 function getSupabaseConfig() {
   const rawUrl = process.env.SUPABASE_URL?.trim();
@@ -23,67 +45,43 @@ function getSupabaseConfig() {
   }
 }
 
-export async function GET() {
-  const config = getSupabaseConfig();
-  if (!config) {
-    return Response.json(
-      { connected: false, message: "Supabase server credentials are missing or use a publishable key." },
-      { status: 503 },
-    );
-  }
-
-  try {
-    const response = await fetch(`${config.url}/rest/v1/leads?select=id&limit=1`, {
-      method: "HEAD",
-      headers: {
-        apikey: config.key,
-        "Accept-Profile": "public",
-      },
-      signal: AbortSignal.timeout(10000),
-      cache: "no-store",
-    });
-
-    if (!response.ok) {
-      console.error("Supabase connection check failed", { status: response.status });
-      return Response.json(
-        { connected: false, message: "Supabase responded, but the key or leads table permissions are invalid." },
-        { status: 503 },
-      );
-    }
-
-    return Response.json({ connected: true });
-  } catch (error) {
-    console.error("Supabase connection check failed", error instanceof Error ? error.message : error);
-    return Response.json(
-      { connected: false, message: "Supabase could not be reached." },
-      { status: 503 },
-    );
-  }
-}
-
 export async function POST(request: Request) {
-  const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) {
+  const requestUrl = new URL(request.url);
+  const host = request.headers.get("host");
+  const forwardedProtocol = process.env.VERCEL === "1" ? request.headers.get("x-forwarded-proto") : null;
+  const protocol = forwardedProtocol === "https" ? "https:" : requestUrl.protocol;
+  let publicUrl = requestUrl;
+  try {
+    if (host) publicUrl = new URL(`${protocol}//${host}`);
+  } catch {
     return Response.json({ message: "Request not allowed." }, { status: 403 });
   }
-  let body;
+  const origin = request.headers.get("origin");
+  if (origin && origin !== publicUrl.origin) {
+    return Response.json({ message: "Request not allowed." }, { status: 403 });
+  }
+  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+    return Response.json({ message: "Expected JSON form data." }, { status: 415 });
+  }
+  let parsed;
   try {
-    const raw = await request.text();
-    if (raw.length > 16000) return Response.json({ message: "Message is too long." }, { status: 413 });
-    body = JSON.parse(raw);
-  } catch {
+    parsed = await readLeadBody(request);
+  } catch (error) {
+    if (error instanceof BodyTooLarge) return Response.json({ message: "Message is too long." }, { status: 413 });
     return Response.json({ message: "Invalid form data." }, { status: 400 });
   }
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     return Response.json({ message: "Invalid form data." }, { status: 400 });
   }
+  const body = parsed as Record<string, unknown>;
   const field = (key: string) => typeof body[key] === "string" ? body[key].trim() : "";
   const name = field("name");
   const email = field("email");
   const phone = field("phone");
   let message = field("message");
   const source = field("source");
-  const pageUrl = field("pageUrl");
+  const submittedPath = field("pageUrl").split(/[?#]/, 1)[0];
+  const pageUrl = /^\/(?![\/\\])[^\\\s]*$/.test(submittedPath) ? submittedPath : "";
   const estimateSources = Object.values(estimates).map((config) => `${config.title} Estimate`);
   if (estimateSources.includes(source)) {
     const estimateMessage = formatEstimateMessage(body.estimate, source);
@@ -97,11 +95,54 @@ export async function POST(request: Request) {
       (body.whatsappUpdates !== undefined && typeof body.whatsappUpdates !== "boolean")) {
     return Response.json({ message: "Please enter a valid name, email and phone number. Keep your message under 8,000 characters." }, { status: 400 });
   }
+  const token = field("token");
+  if (!token || token.length > 2048) {
+    return Response.json({ message: "Complete the verification before submitting." }, { status: 400 });
+  }
   const config = getSupabaseConfig();
-  if (!config) {
-    console.error("SUPABASE_SECRET_KEY is missing or contains a publishable key");
+  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  if (!config || !turnstileSecret) {
     return Response.json({ message: "Form submissions are temporarily unavailable. Please contact us by phone." }, { status: 503 });
   }
+  try {
+    const trustedHeader = process.env.VERCEL === "1" ? "x-vercel-forwarded-for" : process.env.LEAD_TRUSTED_IP_HEADER;
+    const ip = trustedHeader ? request.headers.get(trustedHeader)?.trim() ?? "" : "";
+    const client = isIP(ip) ? ip.toLowerCase() : "unknown";
+    const rateKey = createHmac("sha256", config.key).update(client).digest("hex");
+    const limit = await fetch(`${config.url}/rest/v1/rpc/allow_lead_attempt`, {
+      method: "POST",
+      headers: { apikey: config.key, "Content-Type": "application/json" },
+      body: JSON.stringify({ client_key: rateKey }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!limit.ok) throw new Error("Lead rate limiter unavailable");
+    const allowed: unknown = await limit.json();
+    if (allowed === false) {
+      return Response.json({ message: "Too many attempts. Please try again in 10 minutes." }, {
+        status: 429,
+        headers: { "Retry-After": "600" },
+      });
+    }
+    if (allowed !== true) throw new Error("Invalid rate limiter response");
+
+    const verification = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: new URLSearchParams({ secret: turnstileSecret, response: token }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!verification.ok) throw new Error("Lead verification service unavailable");
+    const result = await verification.json();
+    const valid = result.success === true && result.action === "lead" && result.hostname === publicUrl.hostname;
+    const localTest = process.env.NODE_ENV === "development" && publicUrl.hostname === "localhost" &&
+      result.success === true && result.hostname === "example.com";
+    if (!valid && !localTest) {
+      return Response.json({ message: "Verification failed. Please try again." }, { status: 403 });
+    }
+  } catch {
+    console.error("Lead abuse protection unavailable");
+    return Response.json({ message: "Form submissions are temporarily unavailable. Please contact us by phone." }, { status: 503 });
+  }
+
   try {
     const response = await fetch(`${config.url}/rest/v1/leads?select=id`, {
       method: "POST",
@@ -117,14 +158,7 @@ export async function POST(request: Request) {
       cache: "no-store",
     });
     if (!response.ok) {
-      const error = await response.json().catch(() => null) as SupabaseError | null;
-      console.error("Supabase lead insert failed", {
-        status: response.status,
-        code: error?.code,
-        message: error?.message,
-        details: error?.details,
-        hint: error?.hint,
-      });
+      console.error("Supabase lead insert failed", { status: response.status });
       return Response.json({ message: "Unable to save your details. Please try again." }, { status: 502 });
     }
     const saved = await response.json();
@@ -132,18 +166,22 @@ export async function POST(request: Request) {
       console.error("Supabase did not return a saved lead ID");
       return Response.json({ message: "We could not confirm your submission. Please contact us by phone." }, { status: 502 });
     }
-    console.info("Lead saved to Supabase:", saved[0].id, "project:", new URL(config.url).hostname);
   } catch (error) {
     console.error("Supabase lead request failed", error instanceof Error ? error.message : error);
     return Response.json({ message: "Unable to save your details. Please try again." }, { status: 502 });
   }
   // Email is best effort after storage; an email failure must not ask the visitor to resubmit a saved lead.
   after(async () => {
+    const accessKey = process.env.WEB3FORMS_ACCESS_KEY?.trim();
+    if (!accessKey) {
+      console.error("Lead email notifications are missing configuration");
+      return;
+    }
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ access_key: "766c1e2d-4892-4053-88fe-efcd4f77d38c", subject: `New Lead from ${source}`, from_name: "Benz Architecture Website", name, email, phone, message, source, page_url: pageUrl, whatsapp_updates: body.whatsappUpdates ? "Yes" : "No" }),
+        body: JSON.stringify({ access_key: accessKey, subject: `New Lead from ${source}`, from_name: "Benz Architecture Website", name, email, phone, message, source, page_url: pageUrl, whatsapp_updates: body.whatsappUpdates ? "Yes" : "No" }),
         signal: AbortSignal.timeout(10000),
       });
       const result = await response.json();

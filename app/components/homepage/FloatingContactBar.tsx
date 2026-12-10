@@ -12,7 +12,8 @@ export default function FloatingContactBar() {
   return (
     <aside
       aria-label="Contact Benz Architecture"
-      className="fixed right-3 top-1/2 z-40 -translate-y-1/2 md:right-6"
+      data-home-contact-dock
+      className="fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 md:block"
     >
       <div className="flex flex-col divide-y divide-white/15 border border-white/15 bg-charcoal/90 shadow-[0_18px_40px_-18px_rgba(0,0,0,.6)] backdrop-blur-md">
         <a href={`tel:${PHONE}`} className={item} aria-label="Call Benz Architecture">
