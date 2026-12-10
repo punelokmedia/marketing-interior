@@ -34,7 +34,7 @@ const process = [
 export default function ServicesPage() {
   return (
     <main className="bg-gradient-to-b from-slate-50 to-white pb-20">
-      <section className="relative overflow-hidden rounded-b-[2rem] py-24 text-white">
+      <section data-nav-tone="dark" className="relative overflow-hidden rounded-b-[2rem] py-24 text-white">
         <HeroSlideshow />
 
         <div className="relative mx-auto max-w-6xl px-6">

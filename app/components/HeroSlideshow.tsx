@@ -35,6 +35,7 @@ export default function HeroSlideshow({ images = defaults }: { images?: string[]
   return (
       <div
         className="group/hero absolute inset-0 overflow-hidden"
+        data-nav-tone="dark"
         aria-hidden="true"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}

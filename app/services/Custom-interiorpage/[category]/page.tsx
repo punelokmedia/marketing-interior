@@ -32,7 +32,7 @@ export default async function CustomInteriorCategoryPage({ params }: Props) {
 
   return (
     <main className="min-h-screen bg-slate-50 pb-20">
-      <section className="relative isolate min-h-[32rem] overflow-hidden bg-slate-950 text-white">
+      <section data-nav-tone="dark" className="relative isolate min-h-[32rem] overflow-hidden bg-slate-950 text-white">
         <Image src={heroImage} alt={`${category.title} design`} fill preload sizes="100vw" className="object-cover opacity-55" />
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/75 to-slate-950/20" />
         <div className="relative mx-auto flex min-h-[32rem] max-w-6xl flex-col justify-center px-6 py-20">
